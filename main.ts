@@ -35,7 +35,7 @@ let totalFills = 0;
 let averageEntry = 0n;
 let pending: { id: string; intent: Intent } | undefined;
 let nextChurnBar = Infinity;
-let buyback: { dueBar: number; extraSliceSold: boolean } | undefined;
+let buybackDueBar: number | undefined;
 let exitBar: number | undefined;
 let exitLow = 0n;
 let reentered = false;
@@ -78,14 +78,13 @@ await runBars({
           if (entryFills === ENTRY_TRANCHES) nextChurnBar = bar + CHURN_INTERVAL_BARS;
           break;
         case 'churn-sell':
-          buyback = { dueBar: bar + 1, extraSliceSold: false };
           nextChurnBar = bar + CHURN_INTERVAL_BARS - 1;
-          break;
+          // Both kinds of slice sales schedule the buyback the same way.
         case 'fund-buyback':
-          buyback = { dueBar: bar + 1, extraSliceSold: true };
+          buybackDueBar = bar + 1;
           break;
         case 'buyback':
-          buyback = undefined;
+          buybackDueBar = undefined;
           break;
         case 'stop':
           averageEntry = 0n;
@@ -128,12 +127,13 @@ await runBars({
       return sell(intent, slice);
     }
 
-    // Finish the cycle before evaluating the stop or deciding whether to start another cycle.
-    if (buyback) {
-      if (bar < buyback.dueBar) return;
+    if (buybackDueBar !== undefined) {
+      if (bar < buybackDueBar) return;
       if (state.cash >= minimumBuy) return buy('buyback', churnBudget);
-      if (!buyback.extraSliceSold) return sellSlice('fund-buyback', close);
-      return;
+      const fundingOrder = sellSlice('fund-buyback', close);
+      if (fundingOrder) return fundingOrder;
+      // Neither leg is possible at this close. Release the cycle so the stop can run.
+      buybackDueBar = undefined;
     }
 
     if (qty > 0n && totalFills >= STOP_MIN_FILLS &&

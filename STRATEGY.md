@@ -4,7 +4,7 @@ The bot keeps most of its exposure in cbBTC while using small round trips to bui
 
 ## Core entry
 
-Starting on the tenth non-warm-up bar, request one 100 USDC buy per bar until ten tranches fill. Start only if the close is at least 99% of the first observed close or is at least as high as the previous close. Warm-up closes contribute to both comparisons. The bot updates its position's volume-weighted average entry using confirmed buy prices and quantities. Partial sales preserve the average entry price of the remaining position.
+Starting on the second non-warm-up bar, request one 100 USDC buy per bar until ten tranches fill. Start only if the close is at least 99% of the first observed close or is at least as high as the previous close. Warm-up closes contribute to both comparisons. The bot updates its position's volume-weighted average entry using confirmed buy prices and quantities. Partial sales preserve the average entry price of the remaining position.
 
 ## Churn
 

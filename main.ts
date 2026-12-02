@@ -2,7 +2,7 @@ import { runBars } from './vendor/makefun-bars.ts';
 import type { OrderInput } from './vendor/makefun-bars.ts';
 
 const BTC_TICKER = 'CBBTC';
-const ENTRY_START_BAR = 10;
+const ENTRY_START_BAR = 2;
 const ENTRY_TRANCHES = 10;
 const ENTRY_TRANCHE_USDC = 100n;
 const CORE_BUDGET_USDC = BigInt(ENTRY_TRANCHES) * ENTRY_TRANCHE_USDC;
